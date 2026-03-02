@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новости по Игре Раст</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>Новости по Игре Раст</h1>
+    </header>
+
+    <main>
+        <section id="news">
+            <h2>Последние новости</h2>
+            <article>
+                <h3>Новый вайп в игре!</h3>
+                <p>Разработчики объявили о новом вайпе, который состоится 1 ноября. В связи с этим, игроки смогут начать новую игру с нуля.</p>
+                <button class="like-button" data-likes="0">👍 <span class="like-count">0</span></button>
+            </article>
+            <article>
+                <h3>Новый рекорд игроков</h3>
+                <p>Игроки установили новый рекорд по скорости прохождения игры! Они отметили, что это стало возможным благодаря новым стратегиям.</p>
+                <button class="like-button" data-likes="0">👍 <span class="like-count">0</span></button>
+            </article>
+            <article>
+                <h3>Обновление 2621</h3>
+                <p>Лошадь больше не проходит сквозь камни и другие объекты.</p>
+                <p>C4 снова накидывать если отключен бесконтактный режим (RF).</p>
+                <p>Патч с исправлением некоторых ошибок.</p>
+                <button class="like-button" data-likes="0">👍 <span class="like-count">0</span></button>
+            </article>
+            <article>
+                <h3>Морское обновление</h3>
+                <p>Мы рады представить новое морское обновление, которое добавляет множество новых элементов и возможностей для игроков. Исследуйте подводный мир и открывайте его тайны!</p>
+                <img src="Update.png.jpeg" alt="Морское обновление" style="max-width: 100%; height: auto; border-radius: 5px;">
+                <button class="like-button" data-likes="0">👍 <span class="like-count">0</span></button>
+            </article>
+        </section>
+
+        <section id="comments">
+            <h2>Комментарии</h2>
+            <form id="comment-form">
+                <input type="text" id="username" placeholder="Ваше имя" required>
+                <textarea id="comment" placeholder="Ваш комментарий" required></textarea>
+                <button type="submit">Оставить комментарий</button>
+            </form>
+            <div id="comment-list"></div>
+        </section>
+
+        <section id="videos">
+            <h2>Видео с YouTube</h2>
+            <ul>
+                <li><a href="https://www.youtube.com/watch?v=video1" target="_blank">Хей залетай на это видео  1</a></li>
+                <li><a href="https://www.youtube.com/watch?v=video2" target="_blank">Хей залетай на это видео  2</a></li>
+                <li><a href="https://www.youtube.com/watch?v=video3" target="_blank">Хей залетай на это видео  3</a></li>
+            </ul>
+        <section>
+            <script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const likeButtons = document.querySelectorAll('.like-button');
+
+        likeButtons.forEach((button, index) => {
+            const likeCountSpan = button.querySelector('.like-count');
+
+            // Получаем количество лайков с сервера по article_id
+            fetch(`get_likes.php?article_id=${index}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.like_count) {
+                        button.setAttribute('data-likes', data.like_count);
+                        likeCountSpan.textContent = data.like_count;
+                    }
+                });
+
+            const articleId = index; // здесь можно использовать уникальный идентификатор статьи
+
+            button.addEventListener('click', () => {
+                fetch('likes.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `article_id=${articleId}`,
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        let currentLikes = parseInt(button.getAttribute('data-likes')) || 0;
+                        currentLikes++;
+                        likeCountSpan.textContent = currentLikes;
+                        button.setAttribute('data-likes', currentLikes);
+                        button.disabled = true; // Дизаблим кнопку после нажатия
+                    }
+                });
+            });
+        });
+    });
+</script>
+
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 RustNewsTeam. Все права защищены.</p>
+    </footer>
